@@ -1,0 +1,175 @@
+<main>
+  {{#if error}}
+    <p>{{error}}</p>
+  {{/if}}
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="pending">Pending</button>
+    <button class="tab-btn" data-tab="approved">Approved</button>
+    <button class="tab-btn" data-tab="rejected">Rejected</button>
+  </div>
+  <section class="feed">
+    <div class="tab-content" id="pending" style="display:block;">
+      {{#if pendingReports.length}}
+        {{#each pendingReports}}
+          <div class="admin-report-card">
+            <div class="admin-report-header">
+              <div>
+                <h3>{{offense}}</h3>
+                <span class="admin-status-badge {{status}}">{{status}}</span>
+              </div>
+              <span class="admin-report-date">{{date}}</span>
+            </div>
+            <div class="admin-report-meta">
+              <span>{{location}}, {{borough}}</span>
+              <span class="admin-report-id">ID: {{_id}}</span>
+            </div>
+            <p class="admin-report-description">{{description}}</p>
+            {{#if suspectDescription}}
+              <p class="admin-report-suspect-description">{{suspectDescription}}</p>
+            {{/if}}
+            <div class="admin-report-flags">
+              <span class="flag-icon">🚩</span>
+              <span class="flag-count">{{flagCount}}</span> Flags
+              {{#if flagCount}}
+                <button class="toggle-flags-btn" onclick="toggleFlags('flags-{{_id}}')">View Flags</button>
+              {{/if}}
+            </div>
+            {{#if flagCount}}
+            <div class="flag-details" id="flags-{{_id}}" style="display:none;">
+              <ul>
+                {{#each flagDetails}}
+                  <li>
+                    <strong>User:</strong> {{userId}}<br>
+                    <strong>Reason:</strong> {{reason}}<br>
+                    <strong>Date:</strong> {{createdAt}}
+                  </li>
+                {{/each}}
+              </ul>
+            </div>
+            {{/if}}
+            <div class="admin-report-actions">
+              <form method="POST" action="/admin/approve/{{_id}}">
+                <button type="submit" class="approve-btn">Accept</button>
+              </form>
+              <form method="POST" action="/admin/reject/{{_id}}">
+                <button type="submit" class="reject-btn">Reject</button>
+              </form>
+            </div>
+          </div>
+        {{/each}}
+      {{else}}
+        <h3>No pending reports.</h3>
+      {{/if}}
+    </div>
+    <div class="tab-content" id="approved" style="display:none;">
+      {{#if approvedReports.length}}
+        {{#each approvedReports}}
+          <div class="admin-report-card">
+            <div class="admin-report-header">
+              <div>
+                <h3>{{offense}}</h3>
+                <span class="admin-status-badge {{status}}">{{status}}</span>
+              </div>
+              <span class="admin-report-date">{{date}}</span>
+            </div>
+            <div class="admin-report-meta">
+              <span>{{location}}, {{borough}}</span>
+              <span class="admin-report-id">ID: {{_id}}</span>
+            </div>
+            <p class="admin-report-description">{{description}}</p>
+            {{#if suspectDescription}}
+              <p class="admin-report-suspect-description">{{suspectDescription}}</p>
+            {{/if}}
+            <div class="admin-report-flags">
+              <span class="flag-icon">🚩</span>
+              <span class="flag-count">{{flagCount}}</span> Flags
+              {{#if flagCount}}
+                <button class="toggle-flags-btn" onclick="toggleFlags('flags-{{_id}}')">View Flags</button>
+              {{/if}}
+            </div>
+            {{#if flagCount}}
+            <div class="flag-details" id="flags-{{_id}}" style="display:none;">
+              <ul>
+                {{#each flagDetails}}
+                  <li>
+                    <strong>User:</strong> {{userId}}<br>
+                    <strong>Reason:</strong> {{reason}}<br>
+                    <strong>Date:</strong> {{createdAt}}
+                  </li>
+                {{/each}}
+              </ul>
+            </div>
+            {{/if}}
+          </div>
+        {{/each}}
+      {{else}}
+        <h3>No approved reports.</h3>
+      {{/if}}
+    </div>
+    <div class="tab-content" id="rejected" style="display:none;">
+      {{#if rejectedReports.length}}
+        {{#each rejectedReports}}
+          <div class="admin-report-card">
+            <div class="admin-report-header">
+              <div>
+                <h3>{{offense}}</h3>
+                <span class="admin-status-badge {{status}}">{{status}}</span>
+              </div>
+              <span class="admin-report-date">{{date}}</span>
+            </div>
+            <div class="admin-report-meta">
+              <span>{{location}}, {{borough}}</span>
+              <span class="admin-report-id">ID: {{_id}}</span>
+            </div>
+            <p class="admin-report-description">{{description}}</p>
+            {{#if suspectDescription}}
+              <p class="admin-report-suspect-description">{{suspectDescription}}</p>
+            {{/if}}
+            <div class="admin-report-flags">
+              <span class="flag-icon">🚩</span>
+              <span class="flag-count">{{flagCount}}</span> Flags
+              {{#if flagCount}}
+                <button class="toggle-flags-btn" onclick="toggleFlags('flags-{{_id}}')">View Flags</button>
+              {{/if}}
+            </div>
+            {{#if flagCount}}
+            <div class="flag-details" id="flags-{{_id}}" style="display:none;">
+              <ul>
+                {{#each flagDetails}}
+                  <li>
+                    <strong>User:</strong> {{userId}}<br>
+                    <strong>Reason:</strong> {{reason}}<br>
+                    <strong>Date:</strong> {{createdAt}}
+                  </li>
+                {{/each}}
+              </ul>
+            </div>
+            {{/if}}
+          </div>
+        {{/each}}
+      {{else}}
+        <h3>No rejected reports.</h3>
+      {{/if}}
+    </div>
+  </section>
+</main>
+
+<script>
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(tc => tc.style.display = 'none');
+    document.getElementById(this.dataset.tab).style.display = 'block';
+  });
+});
+
+function toggleFlags(id) {
+  const el = document.getElementById(id);
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+  } else {
+    el.style.display = 'none';
+  }
+}
+</script>

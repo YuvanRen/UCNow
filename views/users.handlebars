@@ -1,0 +1,93 @@
+<main>
+  <h2 class="users-header">All Users</h2>
+  <div class="users-list">
+    {{#each users}}
+      <div class="user-card">
+        <div class="user-card-header">
+          <h3>{{username}}</h3>
+          <a href="/users/{{username}}" class="user-page-btn">View User Page</a>
+        </div>
+        <div class="user-section">
+          <div class="reports-header">
+            <h4>Reports</h4>
+            <button class="toggle-reports" onclick="toggleReports('{{username}}')">
+              <i class="fas fa-chevron-down"></i>
+            </button>
+          </div>
+          <div class="reports-content" id="reports-content-{{username}}" style="display: none;">
+            {{#if reports.length}}
+              <ul class="user-reports-list">
+                {{#each reports}}
+                  <li>
+                    <span class="report-offense">{{offense}}</span>
+                    <span class="report-meta">{{location}}, {{borough}}</span>
+                    <span class="report-date">{{date}}</span>
+                    <span class="report-desc">{{description}}</span>
+                    {{#if suspectDescription}}
+                      <span class="report-suspect-desc">{{suspectDescription}}</span>
+                    {{/if}}
+                  </li>
+                {{/each}}
+              </ul>
+            {{else}}
+              <div class="user-empty">No reports</div>
+            {{/if}}
+          </div>
+        </div>
+        <div class="comments-section">
+          <div class="comments-header">
+            <h4>Comments</h4>
+            <button class="toggle-comments" onclick="toggleComments('{{username}}')">
+              <i class="fas fa-chevron-down"></i>
+            </button>
+          </div>
+          <div class="comments-content" id="comments-content-{{username}}" style="display: none;">
+            {{#if comments}}
+              {{#each comments}}
+                <div class="comment">
+                  <div class="comment-content">{{this.content}}</div>
+                  <div class="comment-date">{{this.date}}</div>
+                </div>
+              {{/each}}
+            {{else}}
+              <div class="no-comments">No comments</div>
+            {{/if}}
+          </div>
+        </div>
+      </div>
+    {{/each}}
+  </div>
+  <a href="/admin/reports" class="approval-link">Approval Page</a>
+</main>
+
+<script>
+  function toggleComments(username) {
+    const content = document.getElementById(`comments-content-${username}`);
+    const button = document.querySelector(`#comments-content-${username}`).previousElementSibling.querySelector('.toggle-comments i');
+    
+    if (content.style.display === 'none') {
+      content.style.display = 'block';
+      button.classList.remove('fa-chevron-down');
+      button.classList.add('fa-chevron-up');
+    } else {
+      content.style.display = 'none';
+      button.classList.remove('fa-chevron-up');
+      button.classList.add('fa-chevron-down');
+    }
+  }
+
+  function toggleReports(username) {
+    const content = document.getElementById(`reports-content-${username}`);
+    const button = document.querySelector(`#reports-content-${username}`).previousElementSibling.querySelector('.toggle-reports i');
+    
+    if (content.style.display === 'none') {
+      content.style.display = 'block';
+      button.classList.remove('fa-chevron-down');
+      button.classList.add('fa-chevron-up');
+    } else {
+      content.style.display = 'none';
+      button.classList.remove('fa-chevron-up');
+      button.classList.add('fa-chevron-down');
+    }
+  }
+</script>

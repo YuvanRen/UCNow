@@ -1,0 +1,24 @@
+<div class="registration-card">
+  <form id="registration-form" class="registration-form" method="post">
+    <label for="username">Username</label>
+    <input id="username" name="username">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password">
+    <label for="confirmPass">Confirm Password</label>
+    <input id="confirmPass" type="password">
+    <label for="userEmail">Email</label>
+    <input id="userEmail" name="userEmail" type="email">
+    <p>I acknowledge that the things that I do, say, and post will be recorded and that I will be held accountable for the things that I share.
+      By checking this box, I also certify that I am at least 13 years or older.
+    </p>
+    <div class="acknowledgement">
+      <label id="acknowledgedLabel" for="acknowledged">I agree and understand.</label>
+      <input id="acknowledged" type="checkbox">
+    </div>
+    <br>
+    {{#if error}}
+      <ul id="errors" class="registration-error">{{error}}</ul>
+    {{/if}}
+    <button name="submitButton" id="submitButton" class="registration-submit-btn">Register</button>
+  </form>
+</div>

@@ -1,0 +1,31 @@
+{
+  "name": "cs546_group36",
+  "version": "1.0.0",
+  "description": "Your local community crime database!",
+  "main": "app.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node app.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Ejinks2/CS546_Group36.git"
+  },
+  "author": "cs546_group36",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Ejinks2/CS546_Group36/issues"
+  },
+  "homepage": "https://github.com/Ejinks2/CS546_Group36#readme",
+  "dependencies": {
+    "axios": "^1.8.4",
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "express": "^5.1.0",
+    "express-handlebars": "^8.0.1",
+    "express-session": "^1.18.1",
+    "mongodb": "^6.15.0",
+    "xss": "^1.0.15"
+  }
+}

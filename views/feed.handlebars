@@ -1,0 +1,170 @@
+<main>
+  <section class="feed">
+    {{#each userReport}}
+    <div class="feed-report-card">
+      <div class="feed-report-header">
+        <div>
+          <h3>{{offense}}</h3>
+          <span class="feed-status-badge {{status}}">{{status}}</span>
+        </div>
+        <span class="feed-report-date">{{date}}</span>
+      </div>
+      <div class="feed-report-meta">
+        <span>{{location}}, {{borough}}</span>
+      </div>
+      <p class="feed-report-description">{{description}}</p>
+      {{#if suspectDescription}}
+        <p class="feed-report-suspect-description">{{suspectDescription}}</p>
+      {{/if}}
+      <div class="feed-report-flags">
+        {{#if ../user}}
+          <button class="flag-btn" data-type="report" data-id="{{_id}}" data-flagged="{{hasFlagged}}" title="Flag this report">
+            🚩 <span class="flag-count" id="report-flag-count-{{_id}}">{{flagCount}}</span>
+            <span class="flag-label" id="flag-label-{{_id}}">{{#if hasFlagged}}Flagged{{else}}Flag{{/if}}</span>
+          </button>
+        {{else}}
+          <span class="flag-btn-disabled" title="Login to flag">🚩 <span class="flag-count">{{flagCount}}</span></span>
+        {{/if}}
+      </div>
+      <div class="comments-section">
+        <h3>Comments</h3>
+        <div class="comments-list" id="comments-{{_id}}">
+          <!-- Comments will be loaded here dynamically -->
+        </div>
+        {{#if ../user}}
+          <form class="comment-form" data-report-id="{{_id}}">
+            <textarea name="content" placeholder="Add a comment..." required></textarea>
+            <button type="submit">Post Comment</button>
+          </form>
+        {{else}}
+          <p>Please <a href="/login">login</a> to comment</p>
+        {{/if}}
+      </div>
+    </div>
+    {{/each}}
+  </section>
+</main>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Load comments for each report
+  document.querySelectorAll('.feed-report-card').forEach(post => {
+    const reportId = post.querySelector('.comment-form')?.dataset.reportId;
+    if (reportId) {
+      loadComments(reportId);
+    }
+  });
+
+  // Handle comment form submissions
+  document.querySelectorAll('.comment-form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const reportId = form.dataset.reportId;
+      const content = form.querySelector('textarea').value;
+      
+      try {
+        const response = await fetch('/comments', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            crimeId: reportId,
+            content: content
+          })
+        });
+
+        if (response.ok) {
+          form.querySelector('textarea').value = '';
+          loadComments(reportId);
+        } else {
+          const error = await response.json();
+          alert(error.error || 'Failed to post comment');
+        }
+      } catch (error) {
+        alert('Error posting comment');
+      }
+    });
+  });
+
+  // Add flag button event listeners for reports
+  document.querySelectorAll('.flag-btn[data-type="report"]').forEach(btn => {
+    updateFlagBtnUI(btn);
+    btn.addEventListener('click', async function(e) {
+      e.preventDefault();
+      const reportId = this.dataset.id;
+      const flagged = this.dataset.flagged === 'true';
+      if (!flagged) {
+        const reason = prompt('Please provide a reason for flagging this report:');
+        if (!reason) return;
+        try {
+          const response = await fetch(`/flags/report/${reportId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ reason })
+          });
+          const data = await response.json();
+          if (data.flagCount !== undefined) {
+            document.getElementById(`report-flag-count-${reportId}`).textContent = data.flagCount;
+          }
+          this.dataset.flagged = 'true';
+          document.getElementById(`flag-label-${reportId}`).textContent = 'Flagged';
+          alert(data.message || 'Flag submitted!');
+        } catch (err) {
+          alert('Error flagging report');
+        }
+      } else {
+        // Unflag
+        if (!confirm('Remove your flag from this report?')) return;
+        try {
+          const response = await fetch(`/flags/report/${reportId}`, {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' }
+          });
+          const data = await response.json();
+          if (data.flagCount !== undefined) {
+            document.getElementById(`report-flag-count-${reportId}`).textContent = data.flagCount;
+          }
+          this.dataset.flagged = 'false';
+          document.getElementById(`flag-label-${reportId}`).textContent = 'Flag';
+          alert(data.message || 'Flag removed!');
+        } catch (err) {
+          alert('Error removing flag');
+        }
+      }
+      updateFlagBtnUI(this);
+    });
+  });
+});
+
+function updateFlagBtnUI(btn) {
+  if (btn.dataset.flagged === 'true') {
+    btn.classList.add('flagged');
+  } else {
+    btn.classList.remove('flagged');
+  }
+}
+
+async function loadComments(reportId) {
+  try {
+    const response = await fetch(`/comments/${reportId}`);
+    const comments = await response.json();
+    const commentsContainer = document.querySelector(`#comments-${reportId}`);
+    if (comments.length === 0) {
+      commentsContainer.innerHTML = '<div class="no-comments">No comments yet.</div>';
+      return;
+    }
+    commentsContainer.innerHTML = comments.map(comment => `
+      <div class="comment-bubble">
+        <div class="comment-bubble-header">
+          <span class="comment-author">${comment.username}</span>
+          <span class="comment-date">${new Date(comment.createdAt).toLocaleString()}</span>
+        </div>
+        <div class="comment-bubble-content">${comment.content}</div>
+      </div>
+    `).join('');
+  } catch (error) {
+    console.error('Error loading comments:', error);
+  }
+}
+</script>

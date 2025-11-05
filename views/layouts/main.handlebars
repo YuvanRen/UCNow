@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{{#if title}}
+                {{ title }}
+                {{else}}
+                N/A
+                {{/if}}
+            </title>
+        <link rel="stylesheet" href="/css/styles.css">
+        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+        {{#if newcss}}
+        <link rel="stylesheet" href="/css/{{newcss}}.css">
+        {{/if}}
+    </head>
+    <body>
+        {{> header}}
+        {{{ body }}}
+        <script src="/js/userValidate.js"></script>
+    </body>
+</html>

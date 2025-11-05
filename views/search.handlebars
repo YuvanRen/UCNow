@@ -1,0 +1,157 @@
+<main class="search-crime-container">
+  {{#if error}}
+  <p>{{error}}</p>
+  {{/if}}
+  <p id="clientError" class="clientError"></p>
+  <form action="/search" method="POST" class="search-form">
+    <label id="search-crimes" for="searchCrime">Search for Crime</label>
+    <input type="text" id="searchCrime" name="searchCrime" placeholder="Search for Crime by type...">
+    <button type="submit">Search</button>
+  </form>
+  <ul class="crime-list">
+    {{#each crimes}}
+    <li class="individual-crime">
+      <strong>Borough:</strong> {{borough}}<br>
+      <strong>Offense:</strong> {{offense}}<br> 
+      <strong>Date:</strong> {{date}}
+      {{#if ../user}}
+        <div class="comments-section" id="comments-{{_id}}">
+          <div class="comments-header">
+            <h4>Comments</h4>
+            <button class="toggle-comments" onclick="toggleComments('{{_id}}')">
+              <i class="fas fa-chevron-down"></i>
+            </button>
+          </div>
+          <div class="comments-content" id="comments-content-{{_id}}" style="display: none;">
+            <!-- Comments will be loaded here -->
+          </div>
+        </div>
+        <form class="comment-form" data-crime-id="{{_id}}">
+          <label for="comment">
+            <textarea id="comment" name="content" placeholder="Add a comment..." required></textarea>
+          </label> 
+          <button type="submit">Submit</button>
+        </form>
+      {{else}}
+        <div class="login-prompt">
+          <a href="/login">Login</a> to comment on this crime report
+        </div>
+      {{/if}}
+    </li>
+    {{/each}}
+  </ul>
+</main>
+
+<script>
+   document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('.search-form');
+    const input = document.getElementById('searchCrime');
+    const err = document.getElementById('clientError');
+
+    form.addEventListener('submit', e => {
+      err.textContent = '';
+
+      if (!input.value.trim()) {
+        e.preventDefault();
+        err.textContent = 'Search cannot be empty.';
+        input.focus();
+      }
+    });
+  });
+  
+  // Function to toggle comments visibility
+  function toggleComments(crimeId) {
+    const content = document.getElementById(`comments-content-${crimeId}`);
+    const button = document.querySelector(`#comments-${crimeId} .toggle-comments i`);
+    
+    if (content.style.display === 'none') {
+      content.style.display = 'block';
+      button.classList.remove('fa-chevron-down');
+      button.classList.add('fa-chevron-up');
+    } else {
+      content.style.display = 'none';
+      button.classList.remove('fa-chevron-up');
+      button.classList.add('fa-chevron-down');
+    }
+  }
+
+  // Load comments for each crime
+  document.querySelectorAll('.individual-crime').forEach(crime => {
+    const commentForm = crime.querySelector('.comment-form');
+    if (commentForm) {
+      const crimeId = commentForm.dataset.crimeId;
+      loadComments(crimeId);
+    }
+  });
+
+  // Function to load comments
+  async function loadComments(crimeId) {
+    try {
+      const response = await fetch(`/comments/${crimeId}`);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const comments = await response.json();
+      const commentsContainer = document.querySelector(`#comments-content-${crimeId}`);
+      
+      if (!comments || comments.length === 0) {
+        commentsContainer.innerHTML = '<div class="no-comments">No comments yet.</div>';
+        return;
+      }
+
+      commentsContainer.innerHTML = comments.map(comment => `
+        <div class="comment">
+          <div class="comment-header">
+            <span class="comment-author">${comment.username}</span>
+            <span class="comment-date">${new Date(comment.createdAt).toLocaleDateString()}</span>
+          </div>
+          <div class="comment-content">${comment.content}</div>
+        </div>
+      `).join('');
+    } catch (error) {
+      console.error('Error loading comments:', error);
+      const commentsContainer = document.querySelector(`#comments-content-${crimeId}`);
+      commentsContainer.innerHTML = '<div class="error-message">Error loading comments. Please try again later.</div>';
+    }
+  }
+
+  // Handle comment form submissions
+  document.querySelectorAll('.comment-form').forEach(form => {
+    form.addEventListener('submit', async function(e) {
+      e.preventDefault();
+      
+      const crimeId = this.dataset.crimeId;
+      const content = this.querySelector('textarea[name="content"]').value.trim();
+      
+      if (!content) return;
+
+      try {
+        const response = await fetch(`/comments/${crimeId}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ 
+            content,
+            crimeId
+          })
+        });
+
+        if (!response.ok) {
+          const data = await response.json();
+          throw new Error(data.error || 'Failed to post comment');
+        }
+
+        // Clear the form
+        this.reset();
+        // Reload comments
+        await loadComments(crimeId);
+      } catch (error) {
+        console.error('Error posting comment:', error);
+        alert(error.message || 'Failed to post comment');
+      }
+    });
+  });
+</script>
