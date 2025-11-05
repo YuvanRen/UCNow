@@ -216,10 +216,10 @@ This project is licensed under the MIT License - see the LICENSE file for detail
 ## Authors
 
 **CS546 Group 36**
-Yuvan Rengifo
-James Barbi
-Ethan Jinks
-Maxim Bobkov
+- Yuvan Rengifo
+- James Barbi
+- Ethan Jinks
+- Maxim Bobkov
 
 
 ---
